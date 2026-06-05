@@ -15,25 +15,25 @@ VALUES
 (999, 5555, 'sign-in', '2022-07-20 12:00:00'); 
 
 
-SELECT EXTRACT(MONTH FROM date '2022-07-01') AS Month, COUNT(*) AS ACTIVE_USER
+SELECT EXTRACT(MONTH FROM MAX(post.to_extract)) AS MONTH, COUNT(*) AS ACTIVE_USER
 FROM (
-SELECT user_id
-FROM user_actions
-WHERE 
-	event_date >= '2022-06-01 00:00:00'
-	AND
-	event_date < '2022-07-01 00:00:00'
-GROUP BY user_id
+	SELECT user_id
+	FROM user_actions
+	WHERE 
+		event_date >= '2022-06-01 00:00:00'
+		AND
+		event_date < '2022-07-01 00:00:00'
+	GROUP BY user_id
 ) AS pre
 INNER JOIN
 (
-SELECT user_id
-FROM user_actions
-WHERE 
-	event_date >= '2022-07-01 00:00:00'
-	AND
-	event_date < '2022-08-01 00:00:00'
-GROUP BY user_id
+	SELECT user_id, MAX(event_date) as to_extract
+	FROM user_actions
+	WHERE 
+		event_date >= '2022-07-01 00:00:00'
+		AND
+		event_date < '2022-08-01 00:00:00'
+	GROUP BY user_id
 ) AS post
 ON pre.user_id = post.user_id;
 
